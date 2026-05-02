@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ゴリラご翻訳機 | Pinda Lab</title>
-<meta property="og:title" content="Gorilla Translator">
+<title>動物ことば暗号 | Pinda Lab</title>
+<meta name="description" content="ひらがなを動物の言葉に暗号化。デコード機能つきで、友達と秘密のメッセージが送れる!">
+<meta property="og:title" content="Animal Cipher">
+<meta property="og:description" content="Reversible cipher that translates hiragana into animal sounds">
 <meta property="og:url" content="https://pndshch.github.io/gorila-go/">
+<meta name="twitter:card" content="summary">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { background: linear-gradient(180deg, #0a1a0d 0%, #0d1117 70%); color: #e6edf3; font-family: 'Hiragino Maru Gothic ProN', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 32px; }
@@ -15,30 +18,48 @@ body { background: linear-gradient(180deg, #0a1a0d 0%, #0d1117 70%); color: #e6e
 .topbar { width: 100%; max-width: 480px; display: flex; justify-content: space-between; color: #6d7680; font-size: 12px; margin-bottom: 12px; }
 .topbar a { color: #6d7680; text-decoration: none; }
 .brand { text-align: center; margin-bottom: 8px; }
-.brand-title { font-size: 30px; font-weight: 800; background: linear-gradient(135deg, #84cc16, #facc15); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-title { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #84cc16, #facc15); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-sub { color: #8b949e; font-size: 13px; margin-top: 4px; }
-.gorilla { font-size: 100px; margin: 12px 0 4px; transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); filter: drop-shadow(0 8px 24px rgba(132,204,22,0.3)); }
-.gorilla.shake { animation: shake 0.5s; }
+
+.animals { display: flex; gap: 6px; margin: 12px 0; width: 100%; max-width: 480px; }
+.animal { flex: 1; padding: 10px 4px; background: #161b22; border: 2px solid #30363d; border-radius: 10px; cursor: pointer; text-align: center; transition: border-color 0.15s, background 0.15s; }
+.animal:hover { border-color: #84cc16; }
+.animal.active { background: linear-gradient(135deg, rgba(132,204,22,0.2), rgba(34,211,238,0.1)); border-color: #84cc16; }
+.animal-em { font-size: 32px; line-height: 1; }
+.animal-name { font-size: 11px; color: #8b949e; font-weight: 700; margin-top: 2px; }
+.animal.active .animal-name { color: #84cc16; }
+
+.mascot { font-size: 80px; margin: 8px 0 4px; transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); filter: drop-shadow(0 8px 24px rgba(132,204,22,0.3)); }
+.mascot.shake { animation: shake 0.5s; }
 @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg) translateY(-8px); } 75% { transform: rotate(12deg) translateY(-8px); } }
-.card { width: 100%; max-width: 480px; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 18px; margin-top: 12px; }
+
+.mode-toggle { display: flex; gap: 4px; margin: 12px 0; width: 100%; max-width: 480px; padding: 4px; background: rgba(0,0,0,0.4); border-radius: 10px; }
+.mode-btn { flex: 1; padding: 10px; background: transparent; border: none; color: #8b949e; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; border-radius: 7px; }
+.mode-btn.active { background: linear-gradient(135deg, #84cc16, #22d3ee); color: #0d1117; }
+
+.card { width: 100%; max-width: 480px; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 18px; }
 .label { font-size: 11px; color: #8b949e; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
 textarea { width: 100%; min-height: 90px; background: #0d1117; border: 2px solid #30363d; color: #e6edf3; border-radius: 10px; padding: 12px; font-size: 16px; font-family: inherit; resize: none; outline: none; transition: border-color 0.15s; }
 textarea:focus { border-color: #84cc16; }
 .output { width: 100%; min-height: 90px; background: #0d1117; border: 2px solid #30363d; color: #84cc16; border-radius: 10px; padding: 12px; font-size: 18px; font-weight: 700; line-height: 1.6; word-break: break-word; }
-.modes { display: flex; gap: 6px; margin-top: 12px; margin-bottom: 8px; }
-.mode-btn { flex: 1; padding: 8px; background: #21262d; border: 1px solid #30363d; color: #8b949e; border-radius: 8px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
-.mode-btn.active { background: #84cc16; color: #0d1117; border-color: #84cc16; }
+.output.empty { color: #6d7680; font-size: 14px; font-weight: 400; }
+
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; color: #fff; }
 .btn:active { transform: scale(0.97); }
 .btn-copy { background: #4b5563; }
 .btn-share { background: #1d9bf0; }
 .btn-copy.copied { background: #2ea043; }
+
 .examples { width: 100%; max-width: 480px; margin-top: 14px; text-align: center; }
 .ex-label { color: #6d7680; font-size: 11px; margin-bottom: 6px; }
 .ex-list { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .ex { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 6px 10px; border-radius: 16px; font-size: 12px; cursor: pointer; }
 .ex:hover { color: #fff; border-color: #84cc16; }
+
+.info-card { width: 100%; max-width: 480px; margin-top: 14px; padding: 12px 14px; background: rgba(132,204,22,0.08); border: 1px solid rgba(132,204,22,0.2); border-radius: 10px; font-size: 12px; line-height: 1.7; color: #a3a3a3; }
+.info-card strong { color: #84cc16; }
+
 .footer { margin-top: 18px; color: #6d7680; font-size: 11px; text-align: center; }
 .footer a { color: #6d7680; text-decoration: none; }
 </style>
@@ -48,28 +69,33 @@ textarea:focus { border-color: #84cc16; }
     <button class="lang-btn" data-lang="ja">JP</button>
     <button class="lang-btn" data-lang="en">EN</button>
 </div>
-<div class="topbar"><a href="https://pndshch.github.io/" data-i18n="back">← Pinda Lab</a><span data-i18n="title">ゴリラご翻訳機</span></div>
+<div class="topbar"><a href="https://pndshch.github.io/" data-i18n="back">← Pinda Lab</a><span data-i18n="title">動物ことば暗号</span></div>
 
 <div class="brand">
-    <div class="brand-title" data-i18n="title">ゴリラご翻訳機</div>
-    <div class="brand-sub" data-i18n="subtitle">きみの きもちを ゴリラの ことばで つたえよう</div>
+    <div class="brand-title" data-i18n="title">動物ことば暗号</div>
+    <div class="brand-sub" data-i18n="subtitle">ひらがなを 動物のことばに 暗号化!友達と デコードして秘密のやりとり</div>
 </div>
 
-<div class="gorilla" id="gorilla">🦍</div>
+<div class="animals" id="animals">
+    <div class="animal active" data-a="gorilla"><div class="animal-em">🦍</div><div class="animal-name" data-i18n="aGorilla">ゴリラ</div></div>
+    <div class="animal" data-a="monkey"><div class="animal-em">🐒</div><div class="animal-name" data-i18n="aMonkey">おさる</div></div>
+    <div class="animal" data-a="cat"><div class="animal-em">🐱</div><div class="animal-name" data-i18n="aCat">ねこ</div></div>
+    <div class="animal" data-a="dog"><div class="animal-em">🐶</div><div class="animal-name" data-i18n="aDog">いぬ</div></div>
+</div>
+
+<div class="mascot" id="mascot">🦍</div>
+
+<div class="mode-toggle">
+    <button class="mode-btn active" data-mode="encode" data-i18n="mEncode">🔒 暗号化</button>
+    <button class="mode-btn" data-mode="decode" data-i18n="mDecode">🔓 デコード</button>
+</div>
 
 <div class="card">
-    <div class="label" data-i18n="inputLabel">あなたの ことば</div>
-    <textarea id="input" data-i18n-placeholder="placeholder" placeholder="ここに 日本語で にゅうりょく…" rows="3"></textarea>
+    <div class="label" id="input-label" data-i18n="inputLabelEnc">あなたの ことば (ひらがな)</div>
+    <textarea id="input" data-i18n-placeholder="phEncode" rows="3"></textarea>
 
-    <div class="modes">
-        <button class="mode-btn active" data-mode="normal" data-i18n="modeNormal">ふつう</button>
-        <button class="mode-btn" data-mode="excited" data-i18n="modeExcited">こうふん</button>
-        <button class="mode-btn" data-mode="angry" data-i18n="modeAngry">いかり</button>
-        <button class="mode-btn" data-mode="cute" data-i18n="modeCute">かわいい</button>
-    </div>
-
-    <div class="label" style="margin-top:10px" data-i18n="outputLabel">ゴリラご</div>
-    <div class="output" id="output"></div>
+    <div class="label" style="margin-top:10px" id="output-label" data-i18n="outputLabelEnc">動物ことば</div>
+    <div class="output empty" id="output"></div>
 
     <div class="actions">
         <button class="btn btn-copy" id="copy" data-i18n="copy">📋 コピー</button>
@@ -82,29 +108,57 @@ textarea:focus { border-color: #84cc16; }
     <div class="ex-list" id="ex-list"></div>
 </div>
 
+<div class="info-card">
+    <strong>💡 <span data-i18n="howItWorksTitle">どうやって?</span></strong> <span data-i18n="howItWorks">ひらがな1文字が動物の3つの音に変換される、ぐるっと戻せる暗号。同じ動物に切り替えてデコードすると元の言葉に戻ります。漢字や英字はそのまま残ります。</span>
+</div>
+
 <div class="footer"><p><a href="https://pndshch.github.io/">© Pinda Lab</a> · <a href="https://www.buymeacoffee.com/pndshch" target="_blank">☕</a></p></div>
 
 <script>
 'use strict';
 const I18N = {
-    ja: { title: 'ゴリラご翻訳機', subtitle: 'きみの きもちを ゴリラの ことばで つたえよう', back: '← Pinda Lab',
-          inputLabel: 'あなたの ことば', outputLabel: 'ゴリラご',
-          placeholder: 'ここに 日本語で にゅうりょく…', emptyOutput: 'ここに ゴリラご が でるよ',
-          modeNormal: 'ふつう', modeExcited: 'こうふん', modeAngry: 'いかり', modeCute: 'かわいい',
+    ja: { title: '動物ことば暗号', subtitle: 'ひらがなを 動物のことばに 暗号化!友達と デコードして秘密のやりとり', back: '← Pinda Lab',
+          aGorilla: 'ゴリラ', aMonkey: 'おさる', aCat: 'ねこ', aDog: 'いぬ',
+          mEncode: '🔒 暗号化', mDecode: '🔓 デコード',
+          inputLabelEnc: 'あなたの ことば (ひらがな)', inputLabelDec: '動物ことばを ペースト',
+          outputLabelEnc: '動物ことば', outputLabelDec: 'もとに戻した ことば',
+          phEncode: 'ここに ひらがなで にゅうりょく…', phDecode: '動物ことばを ここに ペースト…',
+          emptyEnc: 'ここに 暗号が でます', emptyDec: 'ここに もとの ことばが でます',
           copy: '📋 コピー', share: '𝕏 にシェア', copied: '✓ コピーしました',
           examples: 'タップで れんしゅう ↓',
-          examplesList: ['バナナがすき','きょうはたのしい','おなかすいた','ありがとう','あいしてる'],
-          shareSuffix: '\n\n— ゴリラご翻訳機より' },
-    en: { title: 'Gorilla Translator', subtitle: 'Express your feelings in gorilla speak', back: '← Pinda Lab',
-          inputLabel: 'Your words', outputLabel: 'Gorilla speak',
-          placeholder: 'Type any text here…', emptyOutput: 'Gorilla translation appears here',
-          modeNormal: 'Normal', modeExcited: 'Excited', modeAngry: 'Angry', modeCute: 'Cute',
+          examplesEnc: ['ありがとう','すきだよ','こんにちは','たすけて','ひみつだよ'],
+          examplesDec: [],
+          howItWorksTitle: 'どうやって?', howItWorks: 'ひらがな1文字が動物の3つの音に変換される、ぐるっと戻せる暗号。同じ動物に切り替えてデコードすると元の言葉に戻ります。漢字や英字はそのまま残ります。',
+          shareSuffix: '\n\n— 動物ことば暗号 にて' },
+    en: { title: 'Animal Cipher', subtitle: 'Encode hiragana into animal sounds. Friends with the same key can decode!', back: '← Pinda Lab',
+          aGorilla: 'Gorilla', aMonkey: 'Monkey', aCat: 'Cat', aDog: 'Dog',
+          mEncode: '🔒 Encode', mDecode: '🔓 Decode',
+          inputLabelEnc: 'Your text (hiragana)', inputLabelDec: 'Paste animal cipher',
+          outputLabelEnc: 'Animal speak', outputLabelDec: 'Decoded text',
+          phEncode: 'Type hiragana here…', phDecode: 'Paste animal cipher here…',
+          emptyEnc: 'Cipher appears here', emptyDec: 'Decoded text appears here',
           copy: '📋 Copy', share: '𝕏 Share', copied: '✓ Copied!',
           examples: 'Tap to try ↓',
-          examplesList: ['I love bananas','Today is fun','I am hungry','Thank you','I love you'],
-          shareSuffix: '\n\n— from Gorilla Translator' },
+          examplesEnc: ['ありがとう','すきだよ','こんにちは','たすけて','ひみつだよ'],
+          examplesDec: [],
+          howItWorksTitle: 'How does it work?', howItWorks: 'Each hiragana becomes 3 animal syllables. Pick the same animal to decode and get the original. Kanji, alphabet and punctuation pass through unchanged.',
+          shareSuffix: '\n\n— from Animal Cipher' },
 };
 let curLang = 'ja';
+
+// 91 hiragana characters indexed (within 9^3 = 729 range)
+const CHARS = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっー';
+
+const ANIMALS = {
+    gorilla: { em: '🦍', syl: ['ウホ','グフ','ガオ','フン','ジン','ボン','ドン','コン','ジワ'] },
+    monkey:  { em: '🐒', syl: ['キィ','ャン','ンキ','クキ','チィ','ンチ','ァキ','ンッ','ァチ'] },
+    cat:     { em: '🐱', syl: ['ニャ','ミャ','ンャ','ニミ','ャー','ーン','ンー','ミン','ンミ'] },
+    dog:     { em: '🐶', syl: ['ワン','ガウ','ワワ','オン','ガル','クン','ンワ','ンク','クー'] },
+};
+
+let curAnimal = 'gorilla';
+let curMode = 'encode';
+
 function applyLang(lang) {
     curLang = lang;
     const dict = I18N[lang] || I18N.ja;
@@ -114,73 +168,139 @@ function applyLang(lang) {
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
     try { localStorage.setItem('pl-lang', lang); } catch {}
     document.title = dict.title + ' | Pinda Lab';
-    // examples
-    const list = document.getElementById('ex-list');
-    list.innerHTML = '';
-    dict.examplesList.forEach(t => {
-        const span = document.createElement('span');
-        span.className = 'ex'; span.textContent = t;
-        span.addEventListener('click', () => { inp.value = t; update(); shake(); });
-        list.appendChild(span);
-    });
-    // output empty placeholder
-    if (!inp.value.trim()) out.innerHTML = `<span style="color:#6d7680;font-size:14px;font-weight:400">${dict.emptyOutput}</span>`;
+    refreshLabels();
+    refreshExamples();
+    update();
 }
 document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
 
-const inp = document.getElementById('input');
-const out = document.getElementById('output');
-const gor = document.getElementById('gorilla');
-const modeBtns = document.querySelectorAll('.mode-btn');
-let mode = 'normal';
+function encode(text, animal) {
+    const a = ANIMALS[animal];
+    return [...text].map(ch => {
+        const idx = CHARS.indexOf(ch);
+        if (idx === -1) return ch;
+        const i0 = idx % 9, i1 = Math.floor(idx / 9) % 9, i2 = Math.floor(idx / 81) % 9;
+        return a.syl[i0] + a.syl[i1] + a.syl[i2];
+    }).reduce((acc, item, i, arr) => {
+        // Add space between animal-encoded chars but not around pass-through chars
+        if (i === 0) return item;
+        const prev = arr[i - 1];
+        const isAnimalCur = item.length === 6 && CHARS.indexOf([...item][0]) === -1;
+        const isAnimalPrev = prev.length === 6 && CHARS.indexOf([...prev][0]) === -1;
+        const sep = isAnimalCur && isAnimalPrev ? ' ' : (isAnimalCur || isAnimalPrev ? ' ' : '');
+        return acc + sep + item;
+    }, '');
+}
 
-function translate(s, m) {
-    if (!s.trim()) return '';
-    const tokens = [...s];
-    const arr = [];
-    let units = [];
-    function flush() {
-        if (units.length === 0) return;
-        let n = units.length, word = '', i = 0;
-        while (i < n) {
-            const chunkLen = Math.min(n - i, 1 + (units[i] % 3));
-            const chunk = units.slice(i, i + chunkLen).reduce((a,b) => a+b, 0);
-            const patternIdx = chunk % 4;
-            let pat;
-            if (m === 'excited') pat = ['ウホ!', 'ウホホッ!', 'ウホウホ!!', 'ウッホホーイ!'][patternIdx];
-            else if (m === 'angry') pat = ['ウホ!!', 'ウオォオ!', 'ガオーン!', 'ウホホ!!!'][patternIdx];
-            else if (m === 'cute') pat = ['うほ♡', 'うほっ♪', 'うっほ〜♡', 'うほうほ☆'][patternIdx];
-            else pat = ['ウホ', 'ウホホ', 'ウホウホ', 'ウッホ'][patternIdx];
-            word += pat;
-            i += chunkLen;
+function decode(text, animal) {
+    const a = ANIMALS[animal];
+    const sylMap = {};
+    a.syl.forEach((s, i) => sylMap[s] = i);
+    // Tokenize: split into animal-words (sequences of valid syllables of length divisible by 2)
+    // Strategy: replace any sequence of 6 valid syllable chars (3 syllables) with decoded char
+    // Iterate through text greedy
+    let result = '';
+    let i = 0;
+    while (i < text.length) {
+        // skip whitespace
+        if (/\s/.test(text[i])) { i++; continue; }
+        // Try to match 3 syllables of 2 chars each starting at i
+        if (i + 6 <= text.length) {
+            const s0 = text.slice(i, i + 2);
+            const s1 = text.slice(i + 2, i + 4);
+            const s2 = text.slice(i + 4, i + 6);
+            if (sylMap[s0] !== undefined && sylMap[s1] !== undefined && sylMap[s2] !== undefined) {
+                const idx = sylMap[s0] + sylMap[s1] * 9 + sylMap[s2] * 81;
+                if (CHARS[idx]) {
+                    result += CHARS[idx];
+                    i += 6;
+                    continue;
+                }
+            }
         }
-        arr.push(word);
-        units = [];
+        // pass through
+        result += text[i];
+        i++;
     }
-    for (const ch of tokens) {
-        const code = ch.charCodeAt(0);
-        if (/\s/.test(ch)) { flush(); arr.push(' '); continue; }
-        if (/[、。!?！？.,!?]/.test(ch)) { flush(); arr.push(ch); continue; }
-        units.push(code);
-    }
-    flush();
-    return arr.join(' ').replace(/  +/g, ' ').trim();
+    return result;
 }
 
 function update() {
     const dict = I18N[curLang] || I18N.ja;
-    const result = translate(inp.value, mode);
-    if (result) out.textContent = result;
-    else out.innerHTML = `<span style="color:#6d7680;font-size:14px;font-weight:400">${dict.emptyOutput}</span>`;
+    const inp = document.getElementById('input');
+    const out = document.getElementById('output');
+    const txt = inp.value;
+    if (!txt.trim()) {
+        out.classList.add('empty');
+        out.textContent = curMode === 'encode' ? dict.emptyEnc : dict.emptyDec;
+        return;
+    }
+    const result = curMode === 'encode' ? encode(txt, curAnimal) : decode(txt, curAnimal);
+    out.classList.remove('empty');
+    out.textContent = result || (curMode === 'encode' ? dict.emptyEnc : dict.emptyDec);
 }
-function shake() { gor.classList.remove('shake'); void gor.offsetWidth; gor.classList.add('shake'); }
 
-inp.addEventListener('input', update);
-modeBtns.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; modeBtns.forEach(x => x.classList.toggle('active', x === b)); shake(); update(); }));
+function refreshLabels() {
+    const dict = I18N[curLang] || I18N.ja;
+    document.getElementById('input-label').textContent = curMode === 'encode' ? dict.inputLabelEnc : dict.inputLabelDec;
+    document.getElementById('output-label').textContent = curMode === 'encode' ? dict.outputLabelEnc : dict.outputLabelDec;
+    document.getElementById('input').placeholder = curMode === 'encode' ? dict.phEncode : dict.phDecode;
+}
+
+function refreshExamples() {
+    const dict = I18N[curLang] || I18N.ja;
+    const list = document.getElementById('ex-list');
+    list.innerHTML = '';
+    if (curMode === 'encode') {
+        dict.examplesEnc.forEach(t => {
+            const span = document.createElement('span');
+            span.className = 'ex'; span.textContent = t;
+            span.addEventListener('click', () => { document.getElementById('input').value = t; update(); shake(); });
+            list.appendChild(span);
+        });
+    } else {
+        // generate decode examples on the fly: encoded versions of common phrases
+        const samples = ['こんにちは','ありがとう','すきだよ'];
+        samples.forEach(orig => {
+            const encoded = encode(orig, curAnimal);
+            const span = document.createElement('span');
+            span.className = 'ex'; span.textContent = encoded.length > 20 ? encoded.slice(0, 18) + '…' : encoded;
+            span.title = encoded;
+            span.addEventListener('click', () => { document.getElementById('input').value = encoded; update(); shake(); });
+            list.appendChild(span);
+        });
+    }
+}
+
+function shake() {
+    const m = document.getElementById('mascot');
+    m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
+}
+
+document.getElementById('input').addEventListener('input', update);
+
+document.querySelectorAll('.animal').forEach(a => a.addEventListener('click', () => {
+    curAnimal = a.dataset.a;
+    document.querySelectorAll('.animal').forEach(x => x.classList.toggle('active', x === a));
+    document.getElementById('mascot').textContent = ANIMALS[curAnimal].em;
+    shake();
+    refreshExamples();
+    update();
+}));
+
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    curMode = b.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x === b));
+    refreshLabels();
+    refreshExamples();
+    document.getElementById('input').value = '';
+    update();
+}));
 
 document.getElementById('copy').addEventListener('click', async (e) => {
     const dict = I18N[curLang] || I18N.ja;
-    if (!out.textContent || out.textContent === dict.emptyOutput) return;
+    const out = document.getElementById('output');
+    if (out.classList.contains('empty')) return;
     try {
         await navigator.clipboard.writeText(out.textContent);
         e.target.classList.add('copied');
@@ -188,9 +308,12 @@ document.getElementById('copy').addEventListener('click', async (e) => {
         setTimeout(() => { e.target.classList.remove('copied'); e.target.textContent = dict.copy; }, 1500);
     } catch {}
 });
+
 document.getElementById('share').addEventListener('click', () => {
     const dict = I18N[curLang] || I18N.ja;
-    const txt = (out.textContent || 'ウホ') + dict.shareSuffix;
+    const out = document.getElementById('output');
+    if (out.classList.contains('empty')) return;
+    const txt = out.textContent + dict.shareSuffix;
     const url = 'https://pndshch.github.io/gorila-go/';
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
 });
