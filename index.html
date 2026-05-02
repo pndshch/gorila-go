@@ -4,237 +4,130 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ゴリラご翻訳機 | Pinda Lab</title>
-<meta name="description" content="日本語をゴリラの言葉に翻訳!ウホウホで気持ちを伝えよう。">
-<meta property="og:title" content="ゴリラご翻訳機">
-<meta property="og:description" content="日本語をゴリラ語に翻訳するふしぎなツール">
+<meta property="og:title" content="Gorilla Translator">
 <meta property="og:url" content="https://pndshch.github.io/gorila-go/">
-<meta name="twitter:card" content="summary">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
-    background: linear-gradient(180deg, #0a1a0d 0%, #0d1117 70%);
-    color: #e6edf3;
-    font-family: 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 16px 32px;
-}
-.topbar {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    justify-content: space-between;
-    color: #6d7680;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
+body { background: linear-gradient(180deg, #0a1a0d 0%, #0d1117 70%); color: #e6edf3; font-family: 'Hiragino Maru Gothic ProN', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 32px; }
+.lang-switch { position: fixed; top: 12px; right: 12px; display: flex; gap: 2px; background: rgba(22,27,34,0.9); border: 1px solid #30363d; border-radius: 8px; padding: 3px; z-index: 1000; }
+.lang-btn { background: transparent; border: none; color: #7d8590; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-family: system-ui, sans-serif; }
+.lang-btn.active { background: #84cc16; color: #0d1117; }
+.topbar { width: 100%; max-width: 480px; display: flex; justify-content: space-between; color: #6d7680; font-size: 12px; margin-bottom: 12px; }
 .topbar a { color: #6d7680; text-decoration: none; }
 .brand { text-align: center; margin-bottom: 8px; }
-.brand-title {
-    font-size: 30px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #84cc16, #facc15);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
+.brand-title { font-size: 30px; font-weight: 800; background: linear-gradient(135deg, #84cc16, #facc15); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-sub { color: #8b949e; font-size: 13px; margin-top: 4px; }
-
-.gorilla {
-    font-size: 100px;
-    margin: 12px 0 4px;
-    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
-    filter: drop-shadow(0 8px 24px rgba(132,204,22,0.3));
-}
+.gorilla { font-size: 100px; margin: 12px 0 4px; transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); filter: drop-shadow(0 8px 24px rgba(132,204,22,0.3)); }
 .gorilla.shake { animation: shake 0.5s; }
-@keyframes shake {
-    0%,100% { transform: rotate(0); }
-    25% { transform: rotate(-12deg) translateY(-8px); }
-    75% { transform: rotate(12deg) translateY(-8px); }
-}
-
-.card {
-    width: 100%;
-    max-width: 480px;
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 16px;
-    padding: 18px;
-    margin-top: 12px;
-}
-.label {
-    font-size: 11px;
-    color: #8b949e;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    font-weight: 700;
-}
-textarea {
-    width: 100%;
-    min-height: 90px;
-    background: #0d1117;
-    border: 2px solid #30363d;
-    color: #e6edf3;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 16px;
-    font-family: inherit;
-    resize: none;
-    outline: none;
-    transition: border-color 0.15s;
-}
+@keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg) translateY(-8px); } 75% { transform: rotate(12deg) translateY(-8px); } }
+.card { width: 100%; max-width: 480px; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 18px; margin-top: 12px; }
+.label { font-size: 11px; color: #8b949e; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
+textarea { width: 100%; min-height: 90px; background: #0d1117; border: 2px solid #30363d; color: #e6edf3; border-radius: 10px; padding: 12px; font-size: 16px; font-family: inherit; resize: none; outline: none; transition: border-color 0.15s; }
 textarea:focus { border-color: #84cc16; }
-.output {
-    width: 100%;
-    min-height: 90px;
-    background: #0d1117;
-    border: 2px solid #30363d;
-    color: #84cc16;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.6;
-    word-break: break-word;
-}
-.output:empty::before {
-    content: 'ここに ゴリラご が でるよ';
-    color: #6d7680;
-    font-size: 14px;
-    font-weight: 400;
-}
-
-.modes {
-    display: flex;
-    gap: 6px;
-    margin-top: 12px;
-    margin-bottom: 8px;
-}
-.mode-btn {
-    flex: 1;
-    padding: 8px;
-    background: #21262d;
-    border: 1px solid #30363d;
-    color: #8b949e;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-}
-.mode-btn.active {
-    background: #84cc16;
-    color: #0d1117;
-    border-color: #84cc16;
-}
-
-.actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-}
-.btn {
-    flex: 1;
-    padding: 12px;
-    border: none;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    color: #fff;
-}
+.output { width: 100%; min-height: 90px; background: #0d1117; border: 2px solid #30363d; color: #84cc16; border-radius: 10px; padding: 12px; font-size: 18px; font-weight: 700; line-height: 1.6; word-break: break-word; }
+.modes { display: flex; gap: 6px; margin-top: 12px; margin-bottom: 8px; }
+.mode-btn { flex: 1; padding: 8px; background: #21262d; border: 1px solid #30363d; color: #8b949e; border-radius: 8px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.mode-btn.active { background: #84cc16; color: #0d1117; border-color: #84cc16; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; color: #fff; }
 .btn:active { transform: scale(0.97); }
 .btn-copy { background: #4b5563; }
 .btn-share { background: #1d9bf0; }
 .btn-copy.copied { background: #2ea043; }
-
-.examples {
-    width: 100%;
-    max-width: 480px;
-    margin-top: 14px;
-    text-align: center;
-}
+.examples { width: 100%; max-width: 480px; margin-top: 14px; text-align: center; }
 .ex-label { color: #6d7680; font-size: 11px; margin-bottom: 6px; }
-.ex-list {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-.ex {
-    background: #21262d;
-    border: 1px solid #30363d;
-    color: #8b949e;
-    padding: 6px 10px;
-    border-radius: 16px;
-    font-size: 12px;
-    cursor: pointer;
-}
+.ex-list { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.ex { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 6px 10px; border-radius: 16px; font-size: 12px; cursor: pointer; }
 .ex:hover { color: #fff; border-color: #84cc16; }
-
-.footer {
-    margin-top: 18px;
-    color: #6d7680;
-    font-size: 11px;
-    text-align: center;
-}
+.footer { margin-top: 18px; color: #6d7680; font-size: 11px; text-align: center; }
 .footer a { color: #6d7680; text-decoration: none; }
 </style>
 </head>
 <body>
-<div class="topbar">
-    <a href="https://pndshch.github.io/">← Pinda Lab</a>
-    <span>ゴリラご翻訳機</span>
+<div class="lang-switch">
+    <button class="lang-btn" data-lang="ja">JP</button>
+    <button class="lang-btn" data-lang="en">EN</button>
 </div>
+<div class="topbar"><a href="https://pndshch.github.io/" data-i18n="back">← Pinda Lab</a><span data-i18n="title">ゴリラご翻訳機</span></div>
 
 <div class="brand">
-    <div class="brand-title">ゴリラご翻訳機</div>
-    <div class="brand-sub">きみの きもちを ゴリラの ことばで つたえよう</div>
+    <div class="brand-title" data-i18n="title">ゴリラご翻訳機</div>
+    <div class="brand-sub" data-i18n="subtitle">きみの きもちを ゴリラの ことばで つたえよう</div>
 </div>
 
 <div class="gorilla" id="gorilla">🦍</div>
 
 <div class="card">
-    <div class="label">あなたの ことば</div>
-    <textarea id="input" placeholder="ここに 日本語で にゅうりょく…" rows="3"></textarea>
+    <div class="label" data-i18n="inputLabel">あなたの ことば</div>
+    <textarea id="input" data-i18n-placeholder="placeholder" placeholder="ここに 日本語で にゅうりょく…" rows="3"></textarea>
 
     <div class="modes">
-        <button class="mode-btn active" data-mode="normal">ふつう</button>
-        <button class="mode-btn" data-mode="excited">こうふん</button>
-        <button class="mode-btn" data-mode="angry">いかり</button>
-        <button class="mode-btn" data-mode="cute">かわいい</button>
+        <button class="mode-btn active" data-mode="normal" data-i18n="modeNormal">ふつう</button>
+        <button class="mode-btn" data-mode="excited" data-i18n="modeExcited">こうふん</button>
+        <button class="mode-btn" data-mode="angry" data-i18n="modeAngry">いかり</button>
+        <button class="mode-btn" data-mode="cute" data-i18n="modeCute">かわいい</button>
     </div>
 
-    <div class="label" style="margin-top:10px">ゴリラご</div>
+    <div class="label" style="margin-top:10px" data-i18n="outputLabel">ゴリラご</div>
     <div class="output" id="output"></div>
 
     <div class="actions">
-        <button class="btn btn-copy" id="copy">📋 コピー</button>
-        <button class="btn btn-share" id="share">𝕏 にシェア</button>
+        <button class="btn btn-copy" id="copy" data-i18n="copy">📋 コピー</button>
+        <button class="btn btn-share" id="share" data-i18n="share">𝕏 にシェア</button>
     </div>
 </div>
 
 <div class="examples">
-    <div class="ex-label">タップで れんしゅう ↓</div>
-    <div class="ex-list">
-        <span class="ex" data-t="バナナがすき">バナナがすき</span>
-        <span class="ex" data-t="きょうはたのしい">きょうはたのしい</span>
-        <span class="ex" data-t="おなかすいた">おなかすいた</span>
-        <span class="ex" data-t="ありがとう">ありがとう</span>
-        <span class="ex" data-t="あいしてる">あいしてる</span>
-    </div>
+    <div class="ex-label" data-i18n="examples">タップで れんしゅう ↓</div>
+    <div class="ex-list" id="ex-list"></div>
 </div>
 
-<div class="footer">
-    <p><a href="https://pndshch.github.io/">© Pinda Lab</a> · <a href="https://www.buymeacoffee.com/pndshch" target="_blank">☕</a></p>
-</div>
+<div class="footer"><p><a href="https://pndshch.github.io/">© Pinda Lab</a> · <a href="https://www.buymeacoffee.com/pndshch" target="_blank">☕</a></p></div>
 
 <script>
 'use strict';
+const I18N = {
+    ja: { title: 'ゴリラご翻訳機', subtitle: 'きみの きもちを ゴリラの ことばで つたえよう', back: '← Pinda Lab',
+          inputLabel: 'あなたの ことば', outputLabel: 'ゴリラご',
+          placeholder: 'ここに 日本語で にゅうりょく…', emptyOutput: 'ここに ゴリラご が でるよ',
+          modeNormal: 'ふつう', modeExcited: 'こうふん', modeAngry: 'いかり', modeCute: 'かわいい',
+          copy: '📋 コピー', share: '𝕏 にシェア', copied: '✓ コピーしました',
+          examples: 'タップで れんしゅう ↓',
+          examplesList: ['バナナがすき','きょうはたのしい','おなかすいた','ありがとう','あいしてる'],
+          shareSuffix: '\n\n— ゴリラご翻訳機より' },
+    en: { title: 'Gorilla Translator', subtitle: 'Express your feelings in gorilla speak', back: '← Pinda Lab',
+          inputLabel: 'Your words', outputLabel: 'Gorilla speak',
+          placeholder: 'Type any text here…', emptyOutput: 'Gorilla translation appears here',
+          modeNormal: 'Normal', modeExcited: 'Excited', modeAngry: 'Angry', modeCute: 'Cute',
+          copy: '📋 Copy', share: '𝕏 Share', copied: '✓ Copied!',
+          examples: 'Tap to try ↓',
+          examplesList: ['I love bananas','Today is fun','I am hungry','Thank you','I love you'],
+          shareSuffix: '\n\n— from Gorilla Translator' },
+};
+let curLang = 'ja';
+function applyLang(lang) {
+    curLang = lang;
+    const dict = I18N[lang] || I18N.ja;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (typeof dict[key] === 'string') el.textContent = dict[key]; });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const key = el.dataset.i18nPlaceholder; if (dict[key]) el.placeholder = dict[key]; });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    try { localStorage.setItem('pl-lang', lang); } catch {}
+    document.title = dict.title + ' | Pinda Lab';
+    // examples
+    const list = document.getElementById('ex-list');
+    list.innerHTML = '';
+    dict.examplesList.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'ex'; span.textContent = t;
+        span.addEventListener('click', () => { inp.value = t; update(); shake(); });
+        list.appendChild(span);
+    });
+    // output empty placeholder
+    if (!inp.value.trim()) out.innerHTML = `<span style="color:#6d7680;font-size:14px;font-weight:400">${dict.emptyOutput}</span>`;
+}
+document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+
 const inp = document.getElementById('input');
 const out = document.getElementById('output');
 const gor = document.getElementById('gorilla');
@@ -243,86 +136,69 @@ let mode = 'normal';
 
 function translate(s, m) {
     if (!s.trim()) return '';
-    // Each character becomes 1 unit. Punctuation preserved. Spaces preserved.
     const tokens = [...s];
-    const out = [];
+    const arr = [];
     let units = [];
     function flush() {
         if (units.length === 0) return;
-        // build a "word" of "ウホ" with variations
-        let n = units.length;
-        let word = '';
-        let i = 0;
+        let n = units.length, word = '', i = 0;
         while (i < n) {
-            // pick a chunk of 1-3 units
             const chunkLen = Math.min(n - i, 1 + (units[i] % 3));
             const chunk = units.slice(i, i + chunkLen).reduce((a,b) => a+b, 0);
-            // pattern selection
             const patternIdx = chunk % 4;
             let pat;
-            if (m === 'excited') {
-                pat = ['ウホ!', 'ウホホッ!', 'ウホウホ!!', 'ウッホホーイ!'][patternIdx];
-            } else if (m === 'angry') {
-                pat = ['ウホ!!', 'ウオォオ!', 'ガオーン!', 'ウホホ!!!'][patternIdx];
-            } else if (m === 'cute') {
-                pat = ['うほ♡', 'うほっ♪', 'うっほ〜♡', 'うほうほ☆'][patternIdx];
-            } else {
-                pat = ['ウホ', 'ウホホ', 'ウホウホ', 'ウッホ'][patternIdx];
-            }
+            if (m === 'excited') pat = ['ウホ!', 'ウホホッ!', 'ウホウホ!!', 'ウッホホーイ!'][patternIdx];
+            else if (m === 'angry') pat = ['ウホ!!', 'ウオォオ!', 'ガオーン!', 'ウホホ!!!'][patternIdx];
+            else if (m === 'cute') pat = ['うほ♡', 'うほっ♪', 'うっほ〜♡', 'うほうほ☆'][patternIdx];
+            else pat = ['ウホ', 'ウホホ', 'ウホウホ', 'ウッホ'][patternIdx];
             word += pat;
             i += chunkLen;
         }
-        out.push(word);
+        arr.push(word);
         units = [];
     }
     for (const ch of tokens) {
         const code = ch.charCodeAt(0);
-        if (/\s/.test(ch)) { flush(); out.push(' '); continue; }
-        if (/[、。!?！？]/.test(ch)) { flush(); out.push(ch); continue; }
+        if (/\s/.test(ch)) { flush(); arr.push(' '); continue; }
+        if (/[、。!?！？.,!?]/.test(ch)) { flush(); arr.push(ch); continue; }
         units.push(code);
     }
     flush();
-    return out.join(' ').replace(/  +/g, ' ').trim();
+    return arr.join(' ').replace(/  +/g, ' ').trim();
 }
 
 function update() {
-    out.textContent = translate(inp.value, mode);
+    const dict = I18N[curLang] || I18N.ja;
+    const result = translate(inp.value, mode);
+    if (result) out.textContent = result;
+    else out.innerHTML = `<span style="color:#6d7680;font-size:14px;font-weight:400">${dict.emptyOutput}</span>`;
 }
+function shake() { gor.classList.remove('shake'); void gor.offsetWidth; gor.classList.add('shake'); }
 
 inp.addEventListener('input', update);
-modeBtns.forEach(b => b.addEventListener('click', () => {
-    mode = b.dataset.mode;
-    modeBtns.forEach(x => x.classList.toggle('active', x === b));
-    gor.classList.remove('shake');
-    void gor.offsetWidth;
-    gor.classList.add('shake');
-    update();
-}));
-document.querySelectorAll('.ex').forEach(b => b.addEventListener('click', () => {
-    inp.value = b.dataset.t;
-    update();
-    gor.classList.remove('shake');
-    void gor.offsetWidth;
-    gor.classList.add('shake');
-}));
+modeBtns.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; modeBtns.forEach(x => x.classList.toggle('active', x === b)); shake(); update(); }));
 
 document.getElementById('copy').addEventListener('click', async (e) => {
-    if (!out.textContent) return;
+    const dict = I18N[curLang] || I18N.ja;
+    if (!out.textContent || out.textContent === dict.emptyOutput) return;
     try {
         await navigator.clipboard.writeText(out.textContent);
         e.target.classList.add('copied');
-        e.target.textContent = '✓ コピーしました';
-        setTimeout(() => {
-            e.target.classList.remove('copied');
-            e.target.textContent = '📋 コピー';
-        }, 1500);
-    } catch (_) {}
+        e.target.textContent = dict.copied;
+        setTimeout(() => { e.target.classList.remove('copied'); e.target.textContent = dict.copy; }, 1500);
+    } catch {}
 });
 document.getElementById('share').addEventListener('click', () => {
-    const txt = out.textContent || 'ウホ';
+    const dict = I18N[curLang] || I18N.ja;
+    const txt = (out.textContent || 'ウホ') + dict.shareSuffix;
     const url = 'https://pndshch.github.io/gorila-go/';
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt + '\n\n— ゴリラご翻訳機より')}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
 });
+
+let initLang;
+try { initLang = localStorage.getItem('pl-lang'); } catch {}
+if (!initLang) { const nav = (navigator.language || 'ja').toLowerCase(); initLang = nav.startsWith('ja') ? 'ja' : 'en'; }
+applyLang(initLang);
 </script>
 </body>
 </html>
